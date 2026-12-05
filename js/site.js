@@ -116,7 +116,17 @@
         body: JSON.stringify(d)
       }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (res) {
-          if (!res.ok || String(res.j.success) !== 'true') throw new Error('not sent');
+          if (!res.ok || String(res.j.success) !== 'true') {
+            var m = String((res.j && res.j.message) || '');
+            if (/activat/i.test(m)) {
+              // FormSubmit's first message: it emails an activation link to the inbox instead of delivering.
+              send.disabled = false;
+              status.classList.remove('is-error');
+              status.textContent = 'This form is being switched on. An activation email has been sent to ' + TO + '. Once it is confirmed, messages will be delivered.';
+              return;
+            }
+            var err = new Error('not sent'); err.detail = m; throw err;
+          }
           var done = document.createElement('div');
           done.className = 'form-sent';
           done.setAttribute('role', 'status');
@@ -127,11 +137,11 @@
           form.replaceWith(done);
           done.focus();
         })
-        .catch(function () {
+        .catch(function (err) {
           send.disabled = false;
           status.classList.add('is-error');
           status.textContent = '';
-          status.appendChild(document.createTextNode('The message could not be sent. '));
+          status.appendChild(document.createTextNode('The message could not be sent' + (err && err.detail ? ' (' + err.detail + ')' : '') + '. '));
           var a = document.createElement('a');
           a.href = mailtoHref(d);
           a.textContent = 'Email it to ' + TO + ' instead';
