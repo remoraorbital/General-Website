@@ -279,7 +279,7 @@
     var targetRing = svgEl('circle', { r: 11, 'class': 'inspect-ring', visibility: 'hidden' }, fxG);
     var clamp = svgEl('line', { 'class': 'clamp', visibility: 'hidden' }, fxG);
     var tLabel = svgEl('text', { 'class': 'fx-label', visibility: 'hidden' }, fxG);
-    tLabel.textContent = 'UNKNOWN';
+    tLabel.textContent = 'Unknown';
     fxG.parentNode.appendChild(guardsG); // guards above the effects layer
 
     var offset = 0;
