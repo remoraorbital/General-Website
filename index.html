@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Remora Orbital">
 <meta property="og:title" content="Remora Orbital — Guard satellites for space infrastructure">
-<meta property="og:description" content="Guard satellites that capture hostile spacecraft, without creating debris.">
+<meta property="og:description" content="Decisive action against orbital threats, economically and without debris.">
 <meta property="og:url" content="https://remoraorbital.co.uk/">
 <meta property="og:image" content="https://remoraorbital.co.uk/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -93,18 +93,12 @@
 <div class="band band-dark band-hero" id="top">
 <section class="hero wrap" aria-labelledby="hero-title">
   <div class="hero-copy">
-    <h1 id="hero-title">Guard satellites that capture hostile spacecraft without creating debris.</h1>
-    <p class="lede">We build and operate a constellation of small guard satellites. Any commercial or government satellite inside our defence zone can subscribe to its protection.</p>
+    <h1 id="hero-title">Decisive action against orbital threats, economically and without debris.</h1>
+    <p class="lede">We build and operate a constellation of small guard satellites that can intercept hostile satellites. Any satellite operating inside our defence zone can subscribe to our protection plan.</p>
     <div class="actions">
       <a class="btn" href="#contact">Talk to the founders</a>
       <a class="btn btn-ghost" href="#how">See how it works</a>
     </div>
-    <dl class="spec">
-      <div><dt>Mission</dt><dd>Active defence of orbital infrastructure</dd></div>
-      <div><dt>Method</dt><dd>Inspect, shadow, intercept, capture, de-orbit</dd></div>
-      <div><dt>Debris</dt><dd>None by design</dd></div>
-      <div><dt>Model</dt><dd>Zone-based subscription</dd></div>
-    </dl>
   </div>
 
   <figure class="fig hero-fig">
@@ -150,19 +144,19 @@
         <li>
           <div>
             <h3>Close approaches are no longer hypothetical.</h3>
-            <p>In October 2026 a Russian military satellite closed to about 500&nbsp;m of a US-operated commercial radar satellite and held position over a weekend.</p>
+            <p>In October 2026 a Russian military satellite closed to about 500&nbsp;m of a US-operated commercial radar satellite and held position over a weekend. <strong>We need defensive capabilities.</strong></p>
           </div>
         </li>
         <li>
           <div>
             <h3>Protection options are thin.</h3>
-            <p>Detection is maturing, but a satellite owner who sees an approach has few ways to respond. Analysts at RUSI put it plainly: “The range of options for the protection of the ICEYE satellite are currently limited.”</p>
+            <p>Detection is maturing, but a satellite owner who sees an approach has few ways to respond. Analysts at RUSI put it plainly: “The range of options for the protection of the ICEYE satellite are currently limited.” <strong>We need the capabilities now.</strong></p>
           </div>
         </li>
         <li>
           <div>
             <h3>Destroying a threat creates a new one.</h3>
-            <p>Kinetic interceptors leave debris that endangers everything sharing the orbit. Governments are already committing not to test them.</p>
+            <p>Kinetic interceptors leave debris that endangers everything sharing the orbit. Governments are already committing not to test them. <strong>We require a debris-free solution.</strong></p>
           </div>
         </li>
       </ol>
@@ -186,11 +180,11 @@
 <div class="wrap sec">
   <div class="sec-body">
     <h2 id="approach-title">Defend the zone, not the satellite.</h2>
-    <p class="lede">Instead of fitting every satellite with its own protection, we place small guard satellites across an orbital region. Every subscribed satellite in that region is covered.</p>
+    <p class="lede">Instead of bespoke bodyguards for each customer satellite, we place small guard satellites across an orbital region. Every subscribed satellite in that region is covered without additional hardware required.</p>
     <ol class="rules">
       <li>
-        <h3>Zone defence</h3>
-        <p>Guard nodes are spread across orbits and cover a region, not a single client. A new customer inside a covered zone needs no new hardware.</p>
+        <h3>Scalable</h3>
+        <p>Agile guard satellites can cover numerous customer satellites across a region. We can onboard customers with no additional cost on our system.</p>
       </li>
       <li>
         <h3>Capture, not destroy</h3>
@@ -209,12 +203,13 @@
 <section class="band band-dark band-console" id="how" aria-labelledby="how-title">
 <div class="wrap sec">
   <div class="sec-body">
-    <h2 id="how-title">One intercept, step by step.</h2>
+    <h2 id="how-title">One capture, step by step.</h2>
     <div class="sim">
+    <div class="sim-left">
       <figure class="fig sim-fig">
         <svg id="zone-svg" viewBox="-24 -24 648 648" role="img" aria-labelledby="zone-title zone-desc">
           <title id="zone-title">Zone-defence diagram</title>
-          <desc id="zone-desc">Top-down view of Earth with one orbital ring. Four guard nodes, shown as orange squares, each cover an arc of the ring. Customer satellites, shown as black dots, sit on the ring.</desc>
+          <desc id="zone-desc">Top-down view of Earth with one orbital ring. Four guard nodes, shown as orange squares, each cover an arc of the ring. Customer satellites, shown as white dots, sit on the ring.</desc>
           <g id="zone-ticks"></g>
           <circle class="ring-outer" cx="300" cy="300" r="272"/>
           <circle class="ring" cx="300" cy="300" r="210"/>
@@ -229,27 +224,34 @@
           <g id="zone-guards"></g>
           <g id="zone-fx"></g>
         </svg>
-        <figcaption>Illustrative sequence, not to scale. Orange squares are guard nodes; white dots are customer satellites.</figcaption>
+        <figcaption><span class="visually-hidden">Orange squares are guard nodes, white dots are customer satellites and the triangle is an unknown object.</span><span class="legend" aria-hidden="true"><span class="lg lg-guard"></span>Guard node <span class="lg lg-cust"></span>Customer <span class="lg lg-unk"></span>Unknown</span></figcaption>
       </figure>
-
-      <div class="sim-panel">
+      <div class="sim-left-controls">
         <div class="sim-controls">
-          <button class="btn" type="button" id="run-intercept">Run intercept</button>
-          <button class="btn btn-ghost" type="button" id="add-customer">Add a customer satellite</button>
+          <button class="btn" type="button" id="run-intercept">Run capture</button>
         </div>
         <dl class="readout">
           <div><dt>Guard nodes</dt><dd id="ro-guards">4</dd></div>
           <div><dt>Protected satellites</dt><dd id="ro-customers">6</dd></div>
-          <div><dt>New hardware</dt><dd id="ro-hardware">0</dd></div>
         </dl>
+      </div>
+    </div>
+
+      <div class="sim-panel">
+        <figure class="screen" id="screen">
+          <video id="screen-video" muted playsinline preload="metadata" poster="assets/video/r1-poster.jpg" aria-label="Rendered view of the guard satellite for the selected step">
+            <source src="assets/video/r1.mp4" type="video/mp4">
+          </video>
+          <figcaption class="screen-tag"><span class="rec" aria-hidden="true"></span><span id="screen-label">R1 · Inspect</span></figcaption>
+        </figure>
+        <p class="screen-note">Simplified models from our design, not AI-generated.</p>
         <p class="status" id="sim-status" role="status" aria-live="polite">Zone secure.</p>
 
         <ol class="ladder" id="ladder" aria-label="Escalation ladder">
-          <li data-step="1"><span class="rung">R1</span><div><h3>Inspect</h3><p>Track the approaching object and confirm what it is.</p></div></li>
-          <li data-step="2"><span class="rung">R2</span><div><h3>Shadow</h3><p>Match its orbit and hold station alongside it.</p></div></li>
-          <li data-step="3"><span class="rung">R3</span><div><h3>Intercept</h3><p>Close the distance, with the option to stand down.</p></div></li>
-          <li data-step="4"><span class="rung">R4</span><div><h3>Capture</h3><p>Secure the object mechanically. Nothing breaks apart.</p></div></li>
-          <li data-step="5"><span class="rung">R5</span><div><h3>De-orbit</h3><p>Lower it into a decaying orbit to burn up on re-entry.</p></div></li>
+          <li data-step="1"><button class="rung-play" type="button" data-step="1" aria-label="Show R1, Inspect"></button><span class="rung">R1</span><div><h3>Inspect</h3><p>Approach the object, identify it and provide information to the operator to decide what action to take.</p></div></li>
+          <li data-step="2"><button class="rung-play" type="button" data-step="2" aria-label="Show R2, Shadow"></button><span class="rung">R2</span><div><h3>Shadow</h3><p>Keep distance to track and deter unauthorized actions.</p></div></li>
+          <li data-step="3"><button class="rung-play" type="button" data-step="3" aria-label="Show R3, Capture"></button><span class="rung">R3</span><div><h3>Capture</h3><p>Deploy a net to capture the target.</p></div></li>
+          <li data-step="4"><button class="rung-play" type="button" data-step="4" aria-label="Show R4, De-orbit"></button><span class="rung">R4</span><div><h3>De-orbit</h3><p>Deploy a drag sail to reduce altitude and burn up in the atmosphere. No debris or shrapnel left to threaten other satellites.</p></div></li>
         </ol>
         <p class="note">Each rung is a separate decision point. A response can stop at any of them.</p>
       </div>

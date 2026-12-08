@@ -224,10 +224,9 @@
     var fxG = svg.querySelector('#zone-fx');
     var ticksG = svg.querySelector('#zone-ticks');
     var runBtn = document.getElementById('run-intercept');
-    var addBtn = document.getElementById('add-customer');
     var statusEl = document.getElementById('sim-status');
     var roCust = document.getElementById('ro-customers');
-    var roHw = document.getElementById('ro-hardware');
+    var roGuards = document.getElementById('ro-guards');
     var ladder = document.getElementById('ladder');
     var rungs = ladder ? Array.prototype.slice.call(ladder.querySelectorAll('li')) : [];
 
@@ -288,6 +287,45 @@
     var raf = 0, last = 0;
     var seq = null;
 
+    /* --- onboard camera screen: one rendered clip per rung --- */
+    var NAMES = { 1: 'Inspect', 2: 'Shadow', 3: 'Capture', 4: 'De-orbit' };
+    var vid = document.getElementById('screen-video');
+    var vidLabel = document.getElementById('screen-label');
+    var vidStep = 1, vidVisible = false;
+    function showClip(step, loop) {
+      if (!vid) return;
+      vidLabel.textContent = 'R' + step + ' · ' + NAMES[step];
+      if (step !== vidStep) {
+        vidStep = step;
+        vid.poster = 'assets/video/r' + step + '-poster.jpg';
+        vid.src = 'assets/video/r' + step + '.mp4';
+      }
+      vid.loop = !!loop;
+      try { vid.currentTime = 0; } catch (e) {}
+      if (reduced()) { vid.pause(); vid.controls = true; return; }
+      vid.controls = false;
+      if (vidVisible) { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    }
+    if (vid) {
+      vid.loop = true;
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (e) {
+          vidVisible = e[0].isIntersecting;
+          if (vidVisible && !reduced()) { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); } else vid.pause();
+        }, { threshold: 0.25 }).observe(vid);
+      } else { vidVisible = true; }
+      if (reduced()) vid.controls = true;
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.rung-play'), function (btn) {
+      btn.addEventListener('click', function () {
+        if (running) return;
+        var st = +btn.getAttribute('data-step');
+        setStep(st);
+        setStatus('R' + st + ' · ' + NAMES[st] + '. Rendered view of this step.', false);
+        showClip(st, true);
+      });
+    });
+
     function setStatus(msg, active) {
       statusEl.textContent = msg;
       statusEl.classList.toggle('is-active', !!active);
@@ -312,12 +350,11 @@
 
     /* --- the intercept sequence --- */
     var PHASES = [
-      { step: 1, dur: 2600, msg: 'R1 · Inspect. Unknown object tracked closing on a customer satellite.' },
-      { step: 2, dur: 2200, msg: 'R2 · Shadow. Nearest guard node matches its orbit.' },
-      { step: 3, dur: 1700, msg: 'R3 · Intercept. Closing the distance.' },
-      { step: 4, dur: 1200, msg: 'R4 · Capture. Object secured whole. No fragments.' },
-      { step: 5, dur: 3000, msg: 'R5 · De-orbit. Object lowered into a decaying orbit.' },
-      { step: 6, dur: 2000, msg: 'Object burns up on re-entry. Guard node returns to station.' }
+      { step: 1, dur: 4000, msg: 'R1 · Inspect. Nearest guard node approaches and identifies the object.' },
+      { step: 2, dur: 4000, msg: 'R2 · Shadow. Keeping distance and tracking the object.' },
+      { step: 3, dur: 6000, msg: 'R3 · Capture. Net deployed. Target captured.' },
+      { step: 4, dur: 8000, msg: 'R4 · De-orbit. Drag sail deployed. Both descend and re-enter together.' },
+      { step: 5, dur: 2200, msg: 'Both gone from orbit. No debris left behind.' }
     ];
 
     function buildSequence() {
@@ -333,12 +370,11 @@
       function sep(r) { return (20 / (r * Math.PI / 180)) * d; }
       var k0 = { ta: aT + 34 * d, tr: 300, ga: aG, gr: R };
       var k = [
-        { ta: aT + 14 * d, tr: 250, ga: aG, gr: R },
-        { ta: aT + 11 * d, tr: 246, ga: aT + 19 * d, gr: 250 },
-        { ta: aT + 10 * d, tr: 246, ga: aT + 10 * d + sep(246), gr: 246 },
-        { ta: aT + 10 * d, tr: 246, ga: aT + 10 * d + sep(246) * 0.9, gr: 246 },
-        { ta: aT + 52 * d, tr: 160, ga: aT + 52 * d + sep(160) * 0.9, gr: 160 },
-        { ta: aT + 78 * d, tr: 92, ga: aG, gr: R }
+        { ta: aT + 16 * d, tr: 256, ga: aT + 24 * d, gr: 238 },
+        { ta: aT + 12 * d, tr: 248, ga: aT + 12 * d + sep(248) * 1.6, gr: 248 },
+        { ta: aT + 10 * d, tr: 246, ga: aT + 10 * d + sep(246) * 1.4, gr: 246 },
+        { ta: aT + 50 * d, tr: 160, ga: aT + 50 * d + sep(160) * 1.4, gr: 160 },
+        { ta: aT + 74 * d, tr: 96, ga: aT + 74 * d + sep(96) * 1.4, gr: 96 }
       ];
       return { target: target, aT: aT, guard: g, d: d, k0: k0, k: k, phase: 0, t0: 0, path: [] };
     }
@@ -350,7 +386,7 @@
       var e = reduced() ? 1 : ease(u);
       var from = s.phase === 0 ? s.k0 : s.k[s.phase - 1];
       var to = s.k[s.phase];
-      // de-orbit releases the guard at the end of phase 5; phase 6 moves them apart
+      // guard and object stay tethered from capture onwards and re-enter together
       var ta = lerp(from.ta, to.ta, e), tr = lerp(from.tr, to.tr, e);
       var ga = lerp(from.ga, to.ga, e), gr = lerp(from.gr, to.gr, e);
       var tp = place(threat, ta, tr);
@@ -363,18 +399,17 @@
         ring.setAttribute('cx', f(tp[0])); ring.setAttribute('cy', f(tp[1]));
         var inward = tp[0] < C ? 1 : -1; tLabel.setAttribute('x', f(tp[0] + 26 * inward)); tLabel.setAttribute('y', f(tp[1] + 5)); tLabel.setAttribute('text-anchor', inward > 0 ? 'start' : 'end');
       }
-      if (s.phase <= 4) {
+      if (s.phase <= 3) {
         s.path.push(f(tp[0]) + ',' + f(tp[1]));
         if (s.path.length > 400) s.path.shift();
         track.setAttribute('points', s.path.join(' '));
       }
-      if (s.phase >= 3 && s.phase <= 4) {
+      if (s.phase >= 2) {
         clamp.setAttribute('x1', f(tp[0])); clamp.setAttribute('y1', f(tp[1]));
         clamp.setAttribute('x2', f(gp[0])); clamp.setAttribute('y2', f(gp[1]));
       }
-      if (s.phase === 5) {
-        threat.style.opacity = String(1 - e);
-        clamp.setAttribute('visibility', 'hidden');
+      if (s.phase === 4) {
+        threat.style.opacity = clamp.style.opacity = s.guard.g.style.opacity = String(1 - e);
       }
 
       if (u >= 1) {
@@ -388,56 +423,48 @@
     function enterPhase(i) {
       var ph = PHASES[i];
       setStatus(ph.msg, true);
-      setStep(ph.step <= 5 ? ph.step : 99);
+      setStep(ph.step <= 4 ? ph.step : 99);
+      if (ph.step <= 4) showClip(ph.step, false);
       if (i === 1) { tLabel.setAttribute('visibility', 'hidden'); }
-      if (i === 2) { ring.setAttribute('visibility', 'hidden'); }
-      if (i === 3) { clamp.setAttribute('visibility', 'visible'); threat.classList.add('is-captured'); }
-      if (i === 4) { track.setAttribute('visibility', 'hidden'); targetRing.setAttribute('visibility', 'hidden'); }
+      if (i === 2) { ring.setAttribute('visibility', 'hidden'); clamp.setAttribute('visibility', 'visible'); threat.classList.add('is-captured'); }
+      if (i === 3) { track.setAttribute('visibility', 'hidden'); targetRing.setAttribute('visibility', 'hidden'); }
+      if (i === 4) { roGuards.textContent = '3'; bump(roGuards); }
     }
 
     function startSequence() {
       if (running) return;
       running = true;
-      runBtn.disabled = true; addBtn.disabled = true;
+      runBtn.disabled = true;
       seq = buildSequence();
       var tp = polar(seq.aT, R);
       targetRing.setAttribute('cx', f(tp[0])); targetRing.setAttribute('cy', f(tp[1]));
       [threat, track, ring, targetRing, tLabel].forEach(function (n) { n.setAttribute('visibility', 'visible'); });
       threat.classList.remove('is-captured');
-      threat.style.opacity = '1';
+      threat.style.opacity = clamp.style.opacity = '1';
       seq.t0 = performance.now();
       enterPhase(0);
       kick();
     }
 
     function endSequence() {
-      seq.guard.a = seq.guard.home; seq.guard.r = R;
+      var g = seq.guard;
       [threat, track, ring, targetRing, clamp, tLabel].forEach(function (n) { n.setAttribute('visibility', 'hidden'); });
       seq = null;
-      running = false;
-      runBtn.disabled = false;
-      addBtn.disabled = customers.length >= 14;
       setStep(99);
-      setStatus('Threat removed. No debris created. Zone secure.', false);
-      drawGuards();
-      runBtn.textContent = 'Run again';
-    }
-
-    function addCustomer() {
-      if (running || customers.length >= 14) return;
-      var bestA = 0, bestScore = -1;
-      for (var cand = 0; cand < 360; cand += 2) {
-        var score = 999;
-        customers.forEach(function (c) { score = Math.min(score, Math.abs(delta(c.a, cand))); });
-        guards.forEach(function (g) { score = Math.min(score, Math.abs(delta(g.home, cand)) * 1.4); });
-        if (score > bestScore) { bestScore = score; bestA = cand; }
-      }
-      addCustomerAt(bestA, true);
-      roCust.textContent = String(customers.length);
-      bump(roCust); bump(roHw);
-      setStep(0);
-      setStatus('Customer added. Guard nodes: 4. New hardware: none.', false);
-      if (customers.length >= 14) { addBtn.disabled = true; addBtn.textContent = 'Diagram full'; }
+      setStatus('Threat removed with its guard node. No debris created.', false);
+      // a replacement node takes the empty station
+      g.a = g.home; g.r = R; drawGuards();
+      setTimeout(function () {
+        g.g.style.transition = 'opacity .8s ease';
+        g.g.style.opacity = '1';
+        roGuards.textContent = '4'; bump(roGuards);
+        setStatus('Replacement guard node on station. Zone secure.', false);
+        running = false;
+        runBtn.disabled = false;
+        runBtn.textContent = 'Run again';
+        if (vid) vid.loop = true;
+        setTimeout(function () { g.g.style.transition = ''; }, 900);
+      }, reduced() ? 0 : 1400);
     }
 
     function loop(now) {
@@ -452,7 +479,6 @@
 
     drawRotation(); drawGuards();
     runBtn.addEventListener('click', startSequence);
-    addBtn.addEventListener('click', addCustomer);
 
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible) kick(); }).observe(svg);
