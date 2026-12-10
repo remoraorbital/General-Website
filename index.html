@@ -230,10 +230,6 @@
         <div class="sim-controls">
           <button class="btn" type="button" id="run-intercept">Run capture</button>
         </div>
-        <dl class="readout">
-          <div><dt>Guard nodes</dt><dd id="ro-guards">4</dd></div>
-          <div><dt>Protected satellites</dt><dd id="ro-customers">6</dd></div>
-        </dl>
       </div>
     </div>
 
@@ -250,8 +246,8 @@
         <ol class="ladder" id="ladder" aria-label="Escalation ladder">
           <li data-step="1"><button class="rung-play" type="button" data-step="1" aria-label="Show R1, Inspect"></button><span class="rung">R1</span><div><h3>Inspect</h3><p>Approach the object, identify it and provide information to the operator to decide what action to take.</p></div></li>
           <li data-step="2"><button class="rung-play" type="button" data-step="2" aria-label="Show R2, Shadow"></button><span class="rung">R2</span><div><h3>Shadow</h3><p>Keep distance to track and deter unauthorized actions.</p></div></li>
-          <li data-step="3"><button class="rung-play" type="button" data-step="3" aria-label="Show R3, Capture"></button><span class="rung">R3</span><div><h3>Capture</h3><p>Deploy a net to capture the target.</p></div></li>
-          <li data-step="4"><button class="rung-play" type="button" data-step="4" aria-label="Show R4, De-orbit"></button><span class="rung">R4</span><div><h3>De-orbit</h3><p>Deploy a drag sail to reduce altitude and burn up in the atmosphere. No debris or shrapnel left to threaten other satellites.</p></div></li>
+          <li data-step="3"><button class="rung-play" type="button" data-step="3" aria-label="Show R3, Capture"></button><span class="rung">R3</span><div><h3>Capture</h3><p>Deploy a capture mechanism to secure the target. The two craft are now tethered.</p></div></li>
+          <li data-step="4"><button class="rung-play" type="button" data-step="4" aria-label="Show R4, De-orbit"></button><span class="rung">R4</span><div><h3>De-orbit</h3><p>Both craft, tethered together, lower their altitude and burn up in the atmosphere. No debris or shrapnel left to threaten other satellites.</p></div></li>
         </ol>
         <p class="note">Each rung is a separate decision point. A response can stop at any of them.</p>
       </div>

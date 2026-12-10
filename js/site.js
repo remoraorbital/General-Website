@@ -225,8 +225,6 @@
     var ticksG = svg.querySelector('#zone-ticks');
     var runBtn = document.getElementById('run-intercept');
     var statusEl = document.getElementById('sim-status');
-    var roCust = document.getElementById('ro-customers');
-    var roGuards = document.getElementById('ro-guards');
     var ladder = document.getElementById('ladder');
     var rungs = ladder ? Array.prototype.slice.call(ladder.querySelectorAll('li')) : [];
 
@@ -321,7 +319,7 @@
         if (running) return;
         var st = +btn.getAttribute('data-step');
         setStep(st);
-        setStatus('R' + st + ' · ' + NAMES[st] + '. Rendered view of this step.', false);
+        setStatus(PHASES[st - 1].msg, false);
         showClip(st, true);
       });
     });
@@ -352,9 +350,9 @@
     var PHASES = [
       { step: 1, dur: 4000, msg: 'R1 · Inspect. Nearest guard node approaches and identifies the object.' },
       { step: 2, dur: 4000, msg: 'R2 · Shadow. Keeping distance and tracking the object.' },
-      { step: 3, dur: 6000, msg: 'R3 · Capture. Net deployed. Target captured.' },
-      { step: 4, dur: 8000, msg: 'R4 · De-orbit. Drag sail deployed. Both descend and re-enter together.' },
-      { step: 5, dur: 2200, msg: 'Both gone from orbit. No debris left behind.' }
+      { step: 3, dur: 6000, msg: 'R3 · Capture. Target secured. Guard and object now tethered.' },
+      { step: 4, dur: 8000, msg: 'R4 · De-orbit. Both craft descend together and burn up.' },
+      { step: 5, dur: 2200, msg: 'Both burned up on re-entry. No debris left behind.' }
     ];
 
     function buildSequence() {
@@ -428,7 +426,6 @@
       if (i === 1) { tLabel.setAttribute('visibility', 'hidden'); }
       if (i === 2) { ring.setAttribute('visibility', 'hidden'); clamp.setAttribute('visibility', 'visible'); threat.classList.add('is-captured'); }
       if (i === 3) { track.setAttribute('visibility', 'hidden'); targetRing.setAttribute('visibility', 'hidden'); }
-      if (i === 4) { roGuards.textContent = '3'; bump(roGuards); }
     }
 
     function startSequence() {
@@ -457,7 +454,6 @@
       setTimeout(function () {
         g.g.style.transition = 'opacity .8s ease';
         g.g.style.opacity = '1';
-        roGuards.textContent = '4'; bump(roGuards);
         setStatus('Replacement guard node on station. Zone secure.', false);
         running = false;
         runBtn.disabled = false;
